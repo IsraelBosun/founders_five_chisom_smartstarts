@@ -1361,6 +1361,26 @@ em {
   line-height: 1.65;
 }
 
+.footer-grid .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 950;
+}
+
+.footer-grid .logo-mark {
+  display: grid;
+  color: var(--gold);
+}
+
+.footer-grid .logo-word {
+  display: inline-block;
+  color: var(--paper);
+}
+
 .footer-grid h3 {
   margin: 0 0 14px;
   color: var(--gold);
