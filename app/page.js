@@ -15,31 +15,32 @@ import {
   TestimonialsGrid,
   TickerStrip,
 } from "./components";
-import { benefits, problemCards, visualImages, whatsappUrl } from "./site-data";
+import { getContent } from "../lib/content";
+import { buildWhatsappUrl } from "../lib/content-defaults";
 
-export default function Home() {
+export default async function Home() {
+  const { home, general } = await getContent();
+  const whatsappUrl = buildWhatsappUrl(general.contact);
+  const { hero, problem, processIntro, difference, why, servicesIntro, moreNotes } = home;
+
   return (
     <>
       <SiteHeader />
       <main>
         <section className="hero-section">
           <div className="shell hero-meta">
-            <span>Est. 2024 - Online - Pan-Africa</span>
+            <span>{hero.metaLine}</span>
           </div>
           <div className="shell hero-grid">
             <div className="hero-copy">
               <h1>
-                You're making money. <em>Where is it?</em>
+                {hero.titleLead} <em>{hero.titleAccent}</em>
               </h1>
-              <p>
-                We don't hand you bookkeeping reports and disappear. We come
-                into the business, sit with you, spread the spreadsheets, and
-                build the financial systems that should have existed from day one.
-              </p>
+              <p>{hero.text}</p>
               <div className="button-row">
-                <ButtonLink href="/contact">Book a free consultation</ButtonLink>
+                <ButtonLink href="/contact">{hero.primaryLabel}</ButtonLink>
                 <ExternalButton href={whatsappUrl} tone="outline" icon="message">
-                  WhatsApp
+                  {hero.whatsappLabel}
                 </ExternalButton>
               </div>
             </div>
@@ -53,12 +54,12 @@ export default function Home() {
 
         <section className="section problem-section">
           <div className="shell problem-grid">
-            <SectionLabel number="01">The problem</SectionLabel>
-            <SplitTitle accent="lack of structure.">
-              Most businesses don't fail from lack of revenue. They fail from
+            <SectionLabel number="01">{problem.label}</SectionLabel>
+            <SplitTitle accent={problem.titleAccent}>
+              {problem.titleLead}
             </SplitTitle>
             <div className="problem-cards">
-              {problemCards.map((item) => (
+              {problem.cards.map((item) => (
                 <article
                   className={`problem-card ${item.featured ? "featured" : ""}`}
                   key={item.label}
@@ -76,15 +77,12 @@ export default function Home() {
           <div className="shell">
             <div className="process-heading">
               <div>
-                <SectionLabel number="02">The process</SectionLabel>
+                <SectionLabel number="02">{processIntro.label}</SectionLabel>
                 <h2>
-                  Five steps. <em>One outcome.</em>
+                  {processIntro.titleLead} <em>{processIntro.titleAccent}</em>
                 </h2>
               </div>
-              <p>
-                From the first call to ongoing advisory, here's exactly how we
-                move you from disorder to structure.
-              </p>
+              <p>{processIntro.text}</p>
             </div>
             <ProcessList />
           </div>
@@ -92,9 +90,10 @@ export default function Home() {
 
         <section className="section difference-section">
           <div className="shell">
-            <SectionLabel number="03">The difference</SectionLabel>
+            <SectionLabel number="03">{difference.label}</SectionLabel>
             <h2>
-              Before us, <em>and</em> after.
+              {difference.titleLead} <em>{difference.titleAccent}</em>{" "}
+              {difference.titleEnd}
             </h2>
             <BeforeAfter />
           </div>
@@ -105,7 +104,7 @@ export default function Home() {
         <section className="section testimonial-deck-section">
           <div className="shell">
             <div className="section-topline">
-              <SectionLabel number="04B">More client notes</SectionLabel>
+              <SectionLabel number="04B">{moreNotes.label}</SectionLabel>
             </div>
             <TestimonialsGrid />
           </div>
@@ -114,23 +113,19 @@ export default function Home() {
         <section className="section image-story">
           <div className="shell story-grid">
             <ImageTile
-              src={visualImages.team}
+              src={general.images.team}
               alt="Team reviewing financial systems"
-              label="Built with owners, not dropped as documents."
+              label={why.imageCaption}
               tall
             />
             <div>
-              <SectionLabel number="06">Why it matters</SectionLabel>
+              <SectionLabel number="06">{why.label}</SectionLabel>
               <h2>
-                The owner should see the truth <em>before</em> the business forces it.
+                {why.titleLead} <em>{why.titleAccent}</em> {why.titleEnd}
               </h2>
-              <p>
-                Smartstarts turns scattered financial habits into visible flows,
-                useful controls, and recurring review rhythms. The result is a
-                business the founder can actually lead.
-              </p>
+              <p>{why.text}</p>
               <div className="benefit-list">
-                {benefits.map((item) => (
+                {why.benefits.map((item) => (
                   <article key={item.title}>
                     <strong>{item.title}</strong>
                     <span>{item.text}</span>
@@ -144,13 +139,13 @@ export default function Home() {
         <section className="section services-section">
           <div className="shell">
             <div className="section-topline">
-              <SectionLabel number="07">Services</SectionLabel>
+              <SectionLabel number="07">{servicesIntro.label}</SectionLabel>
               <ButtonLink href="/services" tone="outline">
-                View all services
+                {servicesIntro.buttonLabel}
               </ButtonLink>
             </div>
             <h2>
-              The finance backbone for founders ready to <em>stop guessing.</em>
+              {servicesIntro.titleLead} <em>{servicesIntro.titleAccent}</em>
             </h2>
             <ServicesGrid limit={3} />
           </div>

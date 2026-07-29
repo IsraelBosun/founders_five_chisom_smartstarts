@@ -7,7 +7,7 @@ import {
   SiteFooter,
   SiteHeader,
 } from "../components";
-import { processSteps, visualImages } from "../site-data";
+import { getContent } from "../../lib/content";
 
 export const metadata = {
   title: "How It Works | Smartstarts Solutions",
@@ -15,17 +15,20 @@ export const metadata = {
     "See the Smartstarts process from assessment to structure setup, control systems, compliance, and advisory.",
 };
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const { process, general } = await getContent();
+  const { hero, intro, steps, outro } = process;
+
   return (
     <>
       <SiteHeader />
       <main>
         <PageHero
-          label="The process"
-          title="A clear path from disorder to"
-          accent="control."
-          text="Every engagement starts by finding where the business is leaking clarity, money, accountability, or compliance discipline."
-          image={visualImages.team}
+          label={hero.label}
+          title={hero.titleLead}
+          accent={hero.titleAccent}
+          text={hero.text}
+          image={general.images.team}
           imageAlt="Team planning a business process"
         />
 
@@ -33,15 +36,12 @@ export default function HowItWorksPage() {
           <div className="shell">
             <div className="process-heading">
               <div>
-                <SectionLabel number="01">Five steps</SectionLabel>
+                <SectionLabel number="01">{intro.label}</SectionLabel>
                 <h2>
-                  One system your business can <em>actually run.</em>
+                  {intro.titleLead} <em>{intro.titleAccent}</em>
                 </h2>
               </div>
-              <p>
-                The work is deliberately practical. We diagnose, build, install,
-                prepare, and stay close enough to keep the structure useful.
-              </p>
+              <p>{intro.text}</p>
             </div>
             <ProcessList />
           </div>
@@ -49,7 +49,7 @@ export default function HowItWorksPage() {
 
         <section className="section timeline-section">
           <div className="shell timeline-grid">
-            {processSteps.map((step, index) => (
+            {steps.map((step, index) => (
               <article key={step.title}>
                 <span>0{index + 1}</span>
                 <div>
@@ -64,22 +64,17 @@ export default function HowItWorksPage() {
         <section className="section image-story">
           <div className="shell story-grid">
             <ImageTile
-              src={visualImages.finance}
+              src={general.images.finance}
               alt="Financial reporting and analysis"
-              label="A finance operating system should make decisions easier."
+              label={outro.imageCaption}
               tall
             />
             <div>
-              <SectionLabel number="02">What you leave with</SectionLabel>
+              <SectionLabel number="02">{outro.label}</SectionLabel>
               <h2>
-                Routines, controls, and decision habits - not a report that
-                <em> sits idle.</em>
+                {outro.titleLead} <em>{outro.titleAccent}</em>
               </h2>
-              <p>
-                You leave with mapped finance flows, practical approvals,
-                documentation rhythm, compliance checks, and a monitoring plan
-                the business can keep using.
-              </p>
+              <p>{outro.text}</p>
             </div>
           </div>
         </section>

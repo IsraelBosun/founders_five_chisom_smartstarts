@@ -6,18 +6,8 @@ import {
   Circle,
   X,
 } from "lucide-react";
-import {
-  emailAddress,
-  navItems,
-  phoneDisplay,
-  processSteps,
-  services,
-  socialLinks,
-  testimonials,
-  tickerItems,
-  visualImages,
-  whatsappUrl,
-} from "./site-data";
+import { getContent } from "../lib/content";
+import { buildWhatsappUrl } from "../lib/content-defaults";
 
 export function Logo() {
   return (
@@ -73,7 +63,15 @@ export function BrandIcon({ name }) {
   );
 }
 
-export function SocialIcons({ compact = false, className = "" }) {
+export async function SocialIcons({ compact = false, className = "" }) {
+  const { general } = await getContent();
+  const { contact } = general;
+  const socialLinks = [
+    { label: "WhatsApp", href: buildWhatsappUrl(contact), icon: "whatsapp" },
+    { label: "Instagram", href: contact.instagramUrl, icon: "instagram" },
+    { label: "Facebook", href: contact.facebookUrl, icon: "facebook" },
+    { label: "LinkedIn", href: contact.linkedinUrl, icon: "linkedin" },
+  ];
   return (
     <div
       className={`social-icons ${compact ? "compact" : ""} ${className}`}
@@ -88,7 +86,10 @@ export function SocialIcons({ compact = false, className = "" }) {
   );
 }
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const { general } = await getContent();
+  const navItems = general.nav.items;
+  const whatsappUrl = buildWhatsappUrl(general.contact);
   return (
     <header className="site-header">
       <input id="nav-toggle" className="nav-toggle" type="checkbox" />
@@ -102,7 +103,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <Link className="nav-cta" href="/contact">
-          Book a call
+          {general.nav.ctaLabel}
         </Link>
         <label className="menu-button" htmlFor="nav-toggle" aria-label="Open navigation">
           <span />
@@ -123,7 +124,7 @@ export function SiteHeader() {
         ))}
         <div className="mobile-nav-actions">
           <Link className="btn btn-gold" href="/contact">
-            Book a call
+            {general.nav.ctaLabel}
             <ArrowRight size={16} />
             </Link>
             <a className="btn btn-ghost mobile-whatsapp-btn" href={whatsappUrl}>
@@ -137,21 +138,21 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { general, services } = await getContent();
+  const { contact, footer } = general;
+  const whatsappUrl = buildWhatsappUrl(contact);
   return (
     <footer className="site-footer">
       <div className="shell footer-grid">
         <div>
           <Logo />
-          <p>
-            Structure, clarity, and control for businesses ready to outgrow
-            their owner's expectations.
-          </p>
+          <p>{footer.blurb}</p>
           <SocialIcons />
         </div>
         <div>
           <h3>Services</h3>
-          {services.slice(0, 5).map((item) => (
+          {services.items.slice(0, 5).map((item) => (
             <Link href="/services" key={item.title}>
               {item.title}
             </Link>
@@ -166,15 +167,15 @@ export function SiteFooter() {
         </div>
         <div>
           <h3>Get in touch</h3>
-          <a href={`mailto:${emailAddress}`}>{emailAddress}</a>
-          <a href={whatsappUrl}>WhatsApp: {phoneDisplay}</a>
-          <span>Mon-Fri, 9am-5pm WAT</span>
-          <span>Online consultations</span>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a href={whatsappUrl}>WhatsApp: {contact.phoneDisplay}</a>
+          <span>{footer.hoursLine}</span>
+          <span>{footer.modeLine}</span>
         </div>
       </div>
       <div className="shell footer-bottom">
-        <span>Copyright 2026 Smartstarts Solutions LTD</span>
-        <span>Built on structure. Made in Nigeria.</span>
+        <span>{footer.copyright}</span>
+        <span>{footer.tagline}</span>
       </div>
     </footer>
   );
@@ -218,7 +219,9 @@ export function SplitTitle({ children, accent }) {
   );
 }
 
-export function TickerStrip() {
+export async function TickerStrip() {
+  const { home } = await getContent();
+  const tickerItems = home.ticker.items;
   return (
     <div className="ticker-strip" aria-label="Smartstarts focus areas">
       <div>
@@ -242,32 +245,35 @@ export function ImageTile({ src, alt, label, tall = false }) {
   );
 }
 
-export function HeroVisual() {
+export async function HeroVisual() {
+  const { home, general } = await getContent();
+  const { hero } = home;
   return (
     <div className="hero-visual">
       <ImageTile
-        src={visualImages.finance}
+        src={general.images.finance}
         alt="Finance documents and business planning"
-        label="A field guide for founders who stopped trusting their guesswork."
+        label={hero.imageCaption}
       />
       <div className="hero-stat hero-stat-top">
-        <small>Cash clarity</small>
-        <strong>7-day review</strong>
+        <small>{hero.statTopLabel}</small>
+        <strong>{hero.statTopValue}</strong>
       </div>
       <div className="hero-stat hero-stat-bottom">
-        <small>Control status</small>
-        <strong>Ready to scale</strong>
+        <small>{hero.statBottomLabel}</small>
+        <strong>{hero.statBottomValue}</strong>
       </div>
       <div className="hero-note">
         <span>"</span>
-        <p>Numbers should tell the owner what is true before pressure does.</p>
+        <p>{hero.note}</p>
       </div>
     </div>
   );
 }
 
-export function ServicesGrid({ limit }) {
-  const items = limit ? services.slice(0, limit) : services;
+export async function ServicesGrid({ limit }) {
+  const { services } = await getContent();
+  const items = limit ? services.items.slice(0, limit) : services.items;
   return (
     <div className="services-grid">
       {items.map((item, index) => (
@@ -282,12 +288,13 @@ export function ServicesGrid({ limit }) {
   );
 }
 
-export function ProcessList({ compact = false }) {
+export async function ProcessList({ compact = false }) {
+  const { process } = await getContent();
   return (
     <div className={`process-list ${compact ? "compact" : ""}`}>
-      {processSteps.map((step, index) => (
+      {process.steps.map((step, index) => (
         <article className="process-item" key={step.title}>
-          <span>{["i", "ii", "iii", "iv", "v"][index]}</span>
+          <span>{["i", "ii", "iii", "iv", "v"][index] || String(index + 1)}</span>
           <div>
             <small>
               {String(index + 1).padStart(2, "0")} - {step.title}
@@ -302,35 +309,25 @@ export function ProcessList({ compact = false }) {
   );
 }
 
-export function BeforeAfter() {
+export async function BeforeAfter() {
+  const { home } = await getContent();
+  const d = home.difference;
   const beforeData = [42, 58, 39, 64, 46, 53, 37, 61, 44, 50, 35, 56];
   const afterData = [28, 34, 39, 45, 51, 56, 63, 68, 74, 80, 87, 93];
-  const before = [
-    "No idea what the books actually say",
-    "Losing money in places you can't see",
-    "Decisions made on feeling, not data",
-    "Compliance is a year-end panic",
-  ];
-  const after = [
-    "Clear view of every cedi, naira, rand",
-    "Money you were losing is recovered",
-    "Decisions backed by structured data",
-    "Compliance-ready every single month",
-  ];
 
   return (
     <div className="before-after">
       <article className="compare-card before">
         <div className="compare-head">
-          <span>Before</span>
-          <small>Running on guesswork</small>
+          <span>{d.beforeTitle}</span>
+          <small>{d.beforeSubtitle}</small>
         </div>
         <MiniLineChart
           data={beforeData}
           tone="before"
-          label="Unstable financial visibility"
+          label={d.beforeChartLabel}
         />
-        {before.map((item) => (
+        {d.beforePoints.map((item) => (
           <p key={item}>
             <span className="compare-marker bad">x</span>
             {item}
@@ -339,15 +336,15 @@ export function BeforeAfter() {
       </article>
       <article className="compare-card after">
         <div className="compare-head">
-          <span>After</span>
-          <small>Running on real numbers</small>
+          <span>{d.afterTitle}</span>
+          <small>{d.afterSubtitle}</small>
         </div>
         <MiniLineChart
           data={afterData}
           tone="after"
-          label="Improving financial control"
+          label={d.afterChartLabel}
         />
-        {after.map((item) => (
+        {d.afterPoints.map((item) => (
           <p key={item}>
             <span className="compare-marker good">✓</span>
             {item}
@@ -406,16 +403,18 @@ function MiniLineChart({ data, tone, label }) {
   );
 }
 
-export function TestimonialFeature() {
+export async function TestimonialFeature() {
+  const { home } = await getContent();
+  const feature = home.testimonialFeature;
+  const testimonials = home.testimonials.items;
   const item = testimonials[0];
+  if (!item) return null;
   return (
     <section className="testimonial-feature">
       <div className="shell">
-        <SectionLabel number="04">What clients say</SectionLabel>
+        <SectionLabel number="04">{feature.label}</SectionLabel>
         <blockquote>
-          I always thought my business wasn't making enough - turns out I just had
-          <em> no structure to see the truth.</em> They found money I didn't even
-          know I was losing.
+          {feature.quoteLead} <em>{feature.quoteAccent}</em> {feature.quoteEnd}
         </blockquote>
         <div className="testimonial-meta">
           <span>{item.name.slice(0, 2)}</span>
@@ -430,10 +429,11 @@ export function TestimonialFeature() {
   );
 }
 
-export function TestimonialsGrid() {
+export async function TestimonialsGrid() {
+  const { home } = await getContent();
   return (
     <div className="testimonial-grid">
-      {testimonials.map((item, index) => (
+      {home.testimonials.items.map((item, index) => (
         <article className="quote-card" key={item.name}>
           <span>"</span>
           <p>{item.quote}</p>
@@ -446,7 +446,9 @@ export function TestimonialsGrid() {
   );
 }
 
-export function BookingCard() {
+export async function BookingCard() {
+  const { general } = await getContent();
+  const whatsappUrl = buildWhatsappUrl(general.contact);
   const calUrl = process.env.NEXT_PUBLIC_CAL_URL;
 
   return (
@@ -488,23 +490,23 @@ export function BookingCard() {
   );
 }
 
-export function CTASection() {
+export async function CTASection() {
+  const { general } = await getContent();
+  const { cta } = general;
+  const whatsappUrl = buildWhatsappUrl(general.contact);
   return (
     <section className="cta-section">
       <div className="shell cta-grid">
         <div>
-          <SectionLabel number="05">Let's begin</SectionLabel>
+          <SectionLabel number="05">{cta.label}</SectionLabel>
           <h2>
-            From <em>disorder</em> to <strong>structure.</strong>
+            {cta.titleLead} <em>{cta.titleAccent}</em> <strong>{cta.titleEnd}</strong>
           </h2>
-          <p>
-            Free 30-minute consultation. We will show you exactly what's
-            missing in your financial structure - no pressure, no pitch.
-          </p>
+          <p>{cta.text}</p>
           <div className="button-row">
-            <ButtonLink href="/contact">Pick a time</ButtonLink>
+            <ButtonLink href="/contact">{cta.primaryLabel}</ButtonLink>
             <ExternalButton href={whatsappUrl} tone="ghost" icon="message">
-              Send enquiry
+              {cta.secondaryLabel}
             </ExternalButton>
           </div>
         </div>
@@ -514,7 +516,8 @@ export function CTASection() {
   );
 }
 
-export function PageHero({ label, title, accent, text, image, imageAlt }) {
+export async function PageHero({ label, title, accent, text, image, imageAlt }) {
+  const { general } = await getContent();
   return (
     <section className="page-hero">
       <div className="shell page-hero-grid">
@@ -525,7 +528,7 @@ export function PageHero({ label, title, accent, text, image, imageAlt }) {
           </h1>
           <p>{text}</p>
         </div>
-        <ImageTile src={image || visualImages.meeting} alt={imageAlt || label} tall />
+        <ImageTile src={image || general.images.meeting} alt={imageAlt || label} tall />
       </div>
     </section>
   );

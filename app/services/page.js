@@ -7,7 +7,7 @@ import {
   SiteFooter,
   SiteHeader,
 } from "../components";
-import { visualImages } from "../site-data";
+import { getContent } from "../../lib/content";
 
 export const metadata = {
   title: "Services | Smartstarts Solutions",
@@ -15,25 +15,28 @@ export const metadata = {
     "Finance flows, compliance frameworks, control systems, process design, and advisory for growing businesses.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { services, general } = await getContent();
+  const { hero, intro, bestFit } = services;
+
   return (
     <>
       <SiteHeader />
       <main>
         <PageHero
-          label="Services"
-          title="Financial systems for businesses ready to"
-          accent="stop guessing."
-          text="We build the structures that help founders see what is happening, prevent avoidable losses, stay compliant, and make better growth decisions."
-          image={visualImages.documents}
+          label={hero.label}
+          title={hero.titleLead}
+          accent={hero.titleAccent}
+          text={hero.text}
+          image={general.images.documents}
           imageAlt="Financial documents on a work desk"
         />
 
         <section className="section services-section">
           <div className="shell">
-            <SectionLabel number="01">The work</SectionLabel>
+            <SectionLabel number="01">{intro.label}</SectionLabel>
             <h2>
-              Every service is designed to make money movement <em>visible.</em>
+              {intro.titleLead} <em>{intro.titleAccent}</em>
             </h2>
             <ServicesGrid />
           </div>
@@ -42,27 +45,21 @@ export default function ServicesPage() {
         <section className="section dark-editorial">
           <div className="shell story-grid reverse">
             <div>
-              <SectionLabel number="02">Best fit</SectionLabel>
+              <SectionLabel number="02">{bestFit.label}</SectionLabel>
               <h2>
-                Built for founders who have outgrown <em>informal approvals.</em>
+                {bestFit.titleLead} <em>{bestFit.titleAccent}</em>
               </h2>
-              <p>
-                Smartstarts is best for revenue-generating businesses where the
-                owner can feel the gap: numbers are unclear, decisions are too
-                founder-dependent, records are scattered, or growth is creating
-                risk faster than structure.
-              </p>
+              <p>{bestFit.text}</p>
               <div className="pill-list">
-                <span>Revenue-generating startups</span>
-                <span>Growing small businesses</span>
-                <span>Teams preparing for hiring</span>
-                <span>Founders preparing for expansion</span>
+                {bestFit.pills.map((pill) => (
+                  <span key={pill}>{pill}</span>
+                ))}
               </div>
             </div>
             <ImageTile
-              src={visualImages.workspace}
+              src={general.images.workspace}
               alt="Quiet professional workspace"
-              label="The system should be simple enough to run every week."
+              label={bestFit.imageCaption}
               tall
             />
           </div>

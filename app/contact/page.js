@@ -7,7 +7,8 @@ import {
   SiteFooter,
   SiteHeader,
 } from "../components";
-import { emailAddress, phoneDisplay, whatsappUrl } from "../site-data";
+import { getContent } from "../../lib/content";
+import { buildWhatsappUrl } from "../../lib/content-defaults";
 
 export const metadata = {
   title: "Book a Free Consultation | Smartstarts Solutions",
@@ -15,7 +16,12 @@ export const metadata = {
     "Book a consultation with Smartstarts Solutions to discuss finance systems, compliance, controls, and growth structure.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact, general } = await getContent();
+  const { hero, form } = contact;
+  const { email, phoneDisplay } = general.contact;
+  const whatsappUrl = buildWhatsappUrl(general.contact);
+
   return (
     <>
       <SiteHeader />
@@ -23,19 +29,15 @@ export default function ContactPage() {
         <section className="contact-hero">
           <div className="shell contact-grid">
             <div>
-              <SectionLabel number="00">Book consultation</SectionLabel>
+              <SectionLabel number="00">{hero.label}</SectionLabel>
               <h1>
-                Let's find the gaps in your <em>financial system.</em>
+                {hero.titleLead} <em>{hero.titleAccent}</em>
               </h1>
-              <p>
-                Tell us what is happening in your business. We will review your
-                current situation and help you understand the structures you need
-                next.
-              </p>
+              <p>{hero.text}</p>
               <div className="contact-methods">
-                <a href={`mailto:${emailAddress}`}>
+                <a href={`mailto:${email}`}>
                   <Mail size={17} />
-                  {emailAddress}
+                  {email}
                 </a>
                 <a href={whatsappUrl}>
                   <BrandIcon name="whatsapp" />
@@ -88,7 +90,7 @@ export default function ContactPage() {
                   />
                 </label>
                 <ExternalButton href={whatsappUrl} tone="gold">
-                  Send enquiry
+                  {form.buttonLabel}
                 </ExternalButton>
               </form>
             </div>
