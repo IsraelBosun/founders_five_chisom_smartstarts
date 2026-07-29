@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { getSupabase } from "../../lib/supabase-browser";
 import { PasswordField } from "./fields";
 import GeneralForm from "./GeneralForm";
@@ -115,9 +116,19 @@ function Dashboard({ initialContent }) {
   const [activeTab, setActiveTab] = useState(TABS[0].key);
   const [content, setContent] = useState(initialContent);
   const [status, setStatus] = useState({ state: "idle", message: "" });
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const active = TABS.find((t) => t.key === activeTab);
   const ActiveForm = active.Form;
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    function onKeyDown(e) {
+      if (e.key === "Escape") setSidebarOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen]);
 
   async function handleSignOut() {
     await getSupabase().auth.signOut();
@@ -156,45 +167,45 @@ function Dashboard({ initialContent }) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--cream)]">
-      <header className="sticky top-0 z-10 bg-[var(--green-2)] shadow-md">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-h-screen bg-[var(--cream)] md:flex">
+      {sidebarOpen ? (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full transform flex-col bg-[var(--green-2)] shadow-2xl transition-transform duration-300 ease-out md:sticky md:top-0 md:z-auto md:h-screen md:w-64 md:translate-x-0 md:shadow-none ${
+          sidebarOpen ? "translate-x-0" : ""
+        }`}
+      >
+        <div className="flex items-center justify-between px-5 py-5">
           <div>
             <h1 className="text-base font-semibold text-[var(--paper)]">
               Smartstarts admin
             </h1>
-            <p className="text-xs text-[var(--sage)]">
-              Edit content, then save. Changes appear on the live site shortly after.
-            </p>
+            <p className="text-xs text-[var(--sage)]">Content editor</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            {status.state === "saved" ? (
-              <span className="text-sm font-medium text-[var(--gold)]">{status.message}</span>
-            ) : null}
-            {status.state === "error" ? (
-              <span className="text-sm text-red-400">{status.message}</span>
-            ) : null}
-            <button
-              onClick={handleSave}
-              disabled={status.state === "saving"}
-              className="rounded-full bg-[var(--gold)] px-4 py-2 text-sm font-bold text-[var(--green-2)] transition hover:-translate-y-0.5 hover:bg-[var(--gold-2)] disabled:opacity-50"
-            >
-              {status.state === "saving" ? "Saving..." : "Save changes"}
-            </button>
-            <button
-              onClick={handleSignOut}
-              className="rounded-full border border-[var(--white-line)] px-3 py-2 text-sm text-[var(--paper)] hover:bg-[var(--green-3)]"
-            >
-              Sign out
-            </button>
-          </div>
+          <button
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
+            className="rounded-md p-1.5 text-[var(--cream-2)] hover:bg-[var(--green-3)] md:hidden"
+          >
+            <X size={18} />
+          </button>
         </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-3">
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
           {TABS.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition ${
+              onClick={() => {
+                setActiveTab(tab.key);
+                setSidebarOpen(false);
+              }}
+              className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium transition ${
                 tab.key === activeTab
                   ? "bg-[var(--gold)] text-[var(--green-2)]"
                   : "text-[var(--cream-2)] hover:bg-[var(--green-3)]"
@@ -204,14 +215,60 @@ function Dashboard({ initialContent }) {
             </button>
           ))}
         </nav>
-      </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
-        <ActiveForm
-          value={content[activeTab]}
-          onChange={(next) => setContent({ ...content, [activeTab]: next })}
-        />
-      </main>
+        <div className="border-t border-[var(--white-line)] p-3">
+          <button
+            onClick={handleSignOut}
+            className="w-full rounded-full border border-[var(--white-line)] px-3 py-2 text-sm text-[var(--paper)] hover:bg-[var(--green-3)]"
+          >
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <div className="flex min-h-screen flex-1 flex-col md:min-w-0">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--paper)]/95 px-4 py-3 backdrop-blur sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="shrink-0 rounded-md p-2 text-[var(--green)] hover:bg-[var(--cream)] md:hidden"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-semibold text-[var(--green-2)]">
+                {active.label}
+              </h2>
+              <p className="hidden truncate text-xs text-[var(--muted)] sm:block">
+                Edit content, then save. Changes appear on the live site shortly after.
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            {status.state === "saved" ? (
+              <span className="text-sm font-medium text-[var(--gold-2)]">{status.message}</span>
+            ) : null}
+            {status.state === "error" ? (
+              <span className="text-sm text-red-600">{status.message}</span>
+            ) : null}
+            <button
+              onClick={handleSave}
+              disabled={status.state === "saving"}
+              className="rounded-full bg-[var(--gold)] px-4 py-2 text-sm font-bold text-[var(--green-2)] transition hover:-translate-y-0.5 hover:bg-[var(--gold-2)] disabled:opacity-50"
+            >
+              {status.state === "saving" ? "Saving..." : "Save changes"}
+            </button>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          <ActiveForm
+            value={content[activeTab]}
+            onChange={(next) => setContent({ ...content, [activeTab]: next })}
+          />
+        </main>
+      </div>
     </div>
   );
 }
